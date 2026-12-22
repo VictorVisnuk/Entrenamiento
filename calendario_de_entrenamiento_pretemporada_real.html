@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Entrenamiento · Pretemporada Real</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #172033;
+      --surface-3: #1e293b;
+      --border: #263348;
+      --border-strong: #364763;
+      --text: #f1f5f9;
+      --text-2: #cbd5e1;
+      --muted: #94a3b8;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+
+      --p1: #3b82f6;
+      --p1-alt: #6366f1;
+      --p1-soft: rgba(59, 130, 246, 0.14);
+      --p2: #10b981;
+      --p2-soft: rgba(16, 185, 129, 0.14);
+      --p3: #f59e0b;
+      --p3-soft: rgba(245, 158, 11, 0.14);
+      --opt: #8b5cf6;
+      --opt-soft: rgba(139, 92, 246, 0.14);
+      --rest: #64748b;
+      --rest-soft: rgba(100, 116, 139, 0.14);
+
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --skip: #f43f5e;
+      --skip-soft: rgba(244, 63, 94, 0.14);
+      --today: #f59e0b;
+      --holiday-bg: rgba(244, 63, 94, 0.12);
+      --holiday-text: #fda4af;
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-3: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-2: #334155;
+      --muted: #64748b;
+      --shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+
+      --p1-soft: rgba(59, 130, 246, 0.11);
+      --p2-soft: rgba(16, 185, 129, 0.11);
+      --p3-soft: rgba(245, 158, 11, 0.12);
+      --opt-soft: rgba(139, 92, 246, 0.11);
+      --rest-soft: rgba(100, 116, 139, 0.10);
+
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --skip-soft: rgba(244, 63, 94, 0.11);
+      --holiday-bg: rgba(225, 29, 72, 0.09);
+      --holiday-text: #be123c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, select, textarea, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--p1);
+      border-color: var(--p1);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .btn-emerald {
+      background: var(--p2);
+      border-color: var(--p2);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: #059669;
+      border-color: #059669;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Controls bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 9px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 300px;
+      max-width: 480px;
+    }
+
+    .week-select {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .week-select:focus {
+      border-color: var(--p1);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--p1-soft);
+      color: var(--text);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--p1), var(--p2));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .export-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .export-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Collapsible rules */
+    .rules-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .rules-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: transparent;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+
+    .rules-content {
+      padding: 0 16px 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      padding-top: 12px;
+      font-size: 0.8rem;
+      color: var(--text-2);
+    }
+
+    .rules-box.open .rules-content {
+      display: grid;
+    }
+
+    .rules-box.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .chevron {
+      transition: transform 0.2s;
+    }
+
+    .rule-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 3px;
+      font-size: 0.8rem;
+    }
+
+    /* Calendar Grid */
+    .calendar-headers {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .cal-head {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .all-weeks-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .mini-week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-week-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mini-week-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Day Card */
+    .day-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 152px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.08s, box-shadow 0.15s;
+      position: relative;
+      text-align: left;
+    }
+
+    .day-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .day-card.inactive {
+      opacity: 0.42;
+      cursor: default;
+      border-style: dashed;
+      background: var(--surface-2);
+    }
+
+    .day-card.inactive:hover {
+      transform: none;
+      border-color: var(--border);
+    }
+
+    .day-card.selected {
+      box-shadow: 0 0 0 2px var(--p1);
+      border-color: var(--p1);
+    }
+
+    .day-card.is-today {
+      border-color: var(--today);
+    }
+
+    .day-card.status-completed {
+      border-color: var(--ok);
+      background: linear-gradient(180deg, var(--ok-soft) 0%, var(--surface) 44%);
+    }
+
+    .day-card.status-skipped {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: linear-gradient(180deg, var(--skip-soft) 0%, var(--surface) 42%);
+    }
+
+    .day-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .day-date-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .day-date-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .day-dow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .day-num {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .today-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: var(--today);
+      color: #0b1120;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+      color: transparent;
+    }
+
+    .check-btn:hover {
+      border-color: var(--ok);
+    }
+
+    .check-btn.checked {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .check-btn.skipped {
+      background: var(--skip);
+      border-color: var(--skip);
+      color: #ffffff;
+    }
+
+    .holiday-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--holiday-bg);
+      color: var(--holiday-text);
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .session-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .session-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .prio-p1 { background: var(--p1-soft); color: var(--text); }
+    .prio-p1 .session-dot { background: var(--p1); }
+    .prio-p2 { background: var(--p2-soft); color: var(--text); }
+    .prio-p2 .session-dot { background: var(--p2); }
+    .prio-p3 { background: var(--p3-soft); color: var(--text); }
+    .prio-p3 .session-dot { background: var(--p3); }
+    .prio-opt { background: var(--opt-soft); color: var(--text); }
+    .prio-opt .session-dot { background: var(--opt); }
+    .prio-rest { background: var(--rest-soft); color: var(--muted); }
+    .prio-rest .session-dot { background: var(--rest); }
+
+    .card-meta-row {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.69rem;
+      color: var(--muted);
+    }
+
+    .mini-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      background: var(--surface-3);
+    }
+
+    .mini-dot.done {
+      background: var(--ok);
+    }
+
+    .note-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--p3);
+      font-weight: 600;
+    }
+
+    .card-note-preview {
+      font-size: 0.7rem;
+      color: var(--text-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    /* Detail Panel */
+    .detail-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-title-group h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .detail-title-group p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .detail-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .blocks-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .block-card.done {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(180deg, var(--ok-soft) 0%, var(--surface-2) 60%);
+    }
+
+    .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .block-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .block-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .block-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .block-text {
+      font-size: 0.81rem;
+      color: var(--text-2);
+      line-height: 1.45;
+      padding-left: 25px;
+    }
+
+    .block-note {
+      margin-top: 4px;
+      margin-left: 25px;
+      font-size: 0.74rem;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--p3-soft);
+      color: var(--text);
+      border-left: 3px solid var(--p3);
+    }
+
+    .log-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      transition: all 0.12s;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--p1);
+      border-color: var(--p1);
+      color: #ffffff;
+    }
+
+    .chip.rpe-chip {
+      min-width: 32px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .obs-textarea {
+      width: 100%;
+      min-height: 145px;
+      resize: vertical;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      outline: none;
+    }
+
+    .obs-textarea:focus {
+      border-color: var(--p1);
+    }
+
+    .status-seg button[data-status="completed"].active {
+      background: var(--ok);
+      color: #ffffff;
+    }
+
+    .status-seg button[data-status="skipped"].active {
+      background: var(--skip);
+      color: #ffffff;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Fallback Modal for Copy */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-card textarea {
+      width: 100%;
+      height: 260px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .calendar-headers {
+        display: none;
+      }
+      .week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .day-card {
+        min-height: 122px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .week-grid {
+        grid-template-columns: 1fr;
+      }
+      .day-card {
+        min-height: auto;
+      }
+      .topbar-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .week-nav {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Encabezado -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>Calendario de Entrenamiento · Pretemporada Real</h1>
+        <p>Dic 2026 – Ene 2027 · Seguimiento diario, autorregulación y recap semanal</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="btnTheme" title="Cambiar tema">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+          </svg>
+          <span id="themeLabel">Claro</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btnExportJson">Exportar JSON</button>
+        <button type="button" class="btn btn-sm" id="btnImportJson">Importar JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </header>
+
+    <!-- Controles de vista y semana -->
+    <section class="controls">
+      <div class="segmented" role="tablist" aria-label="Selector de vista">
+        <button type="button" id="viewWeeklyBtn" class="active" data-view="weekly">Vista Semanal</button>
+        <button type="button" id="viewAllBtn" data-view="all">Calendario Completo</button>
+      </div>
+
+      <div class="week-nav" id="weekNavWrap">
+        <button type="button" class="btn btn-sm" id="btnPrevWeek" aria-label="Semana anterior">←</button>
+        <select id="weekSelect" class="week-select" aria-label="Seleccionar semana"></select>
+        <button type="button" class="btn btn-sm" id="btnNextWeek" aria-label="Semana siguiente">→</button>
+      </div>
+    </section>
+
+    <!-- Resumen dinámico de la semana -->
+    <section class="summary-card">
+      <div class="summary-top">
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Sesiones hechas</span>
+            <span class="stat-value" id="statDone">0 / 0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Prioridad 1 (Sup.)</span>
+            <span class="stat-value" id="statP1">0 / 0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Con observaciones</span>
+            <span class="stat-value" id="statNotes">0</span>
+          </div>
+        </div>
+        <div class="phase-pill" id="phasePill">Base y técnica</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="export-row">
+        <div class="export-group">
+          <button type="button" class="btn btn-primary" id="btnCopyWeek">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            Copiar semana para recap
+          </button>
+          <button type="button" class="btn btn-emerald" id="btnPngWeek">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Descargar PNG de la semana
+          </button>
+        </div>
+        <span style="font-size:0.74rem;color:var(--muted)" id="saveHint">Guardado automático local</span>
+      </div>
+    </section>
+
+    <!-- Reglas colapsables -->
+    <section class="rules-box" id="rulesBox">
+      <button type="button" class="rules-toggle" id="rulesToggle">
+        <span>Reglas de fiestas y autorregulación</span>
+        <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+      <div class="rules-content">
+        <div class="rule-item">
+          <strong>Orden de prioridad en fiestas</strong>
+          1) Tren Superior A y B (P1) → 2) Cadera y Potencia (P2) → 3) Potencia + Hombro (P3) → 4) Zona 2 opcional.
+        </div>
+        <div class="rule-item">
+          <strong>Poco sueño (&lt; 5 hs)</strong>
+          Mantené la estructura pero recortá Fuerza a 2–3 series (RIR 3–4) y cambiá el Mini WOD por 10–12 min de bici Zona 2.
+        </div>
+        <div class="rule-item">
+          <strong>Sóleo / Aquiles</strong>
+          Usá la rigidez matinal al día siguiente como guía; si aumenta, cambiá remo por bici fija y frená búlgara cargada y tirones desde colgado.
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenedor del calendario -->
+    <section id="calendarContainer"></section>
+
+    <!-- Panel de detalle del día seleccionado -->
+    <section class="detail-panel" id="detailPanel"></section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal fallback de copia -->
+  <div class="modal-backdrop" id="copyModal">
+    <div class="modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 style="font-size:1rem;font-weight:800;" id="copyModalTitle">Texto listo para copiar</h3>
+        <button type="button" class="btn btn-sm" id="copyModalClose">Cerrar</button>
+      </div>
+      <textarea id="copyModalText" readonly></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="copyModalSelectBtn">Seleccionar y copiar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pretemporada_cal_v1_2026_2027';
+      const TODAY_ISO = '2026-12-22';
+
+      // =========================================================================
+      // DEFINICIÓN DE SESIONES (4 bloques en orden)
+      // =========================================================================
+      const SESSIONS = {
+        upperA: {
+          id: 'upperA',
+          name: 'Tren Superior A',
+          shortName: 'Tren Sup. A',
+          prio: 'p1',
+          prioLabel: 'P1',
+          duration: '~60 min',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: '8–10 min',
+              text: 'Rotación torácica en cuadrupedia (2x6 c/u), dislocaciones con banda, 3 min bici suave + aproximación.',
+            },
+            core: {
+              label: 'Core',
+              meta: '6–8 min',
+              text: '3 rondas: Dead bug controlado (8 c/u) + Plancha lateral (25–30 s c/u).',
+            },
+            fuerza: {
+              label: 'Fuerza',
+              meta: '25–28 min',
+              text: 'A: Press inclinado mancuernas agarre neutro 3–4x8–10 (~20–24 kg c/u) en superserie con Remo mancuerna en banco 3–4x10–12 c/u. B: Press estricto con barra (~30–35 kg iniciales) o mancuernas 3x8–10.',
+              note: 'A, B y C se hacen todos en la misma sesión y en orden. Solo se elige una opción cuando dice «o».',
+            },
+            wod: {
+              label: 'Mini WOD',
+              meta: '10–14 min',
+              text: 'EMOM 10–12 min (RPE 6–7): Min 1: 10–12 cal bici fija/Echo (con Assault Bike considerar 8–10 cal o cortar a 35–40 s para llegar con aire). Min 2: 8–10 flexiones estrictas + 10 face pull con banda.',
+            },
+          },
+        },
+        hipPower: {
+          id: 'hipPower',
+          name: 'Cadera y Potencia',
+          shortName: 'Cadera y Pot.',
+          prio: 'p2',
+          prioLabel: 'P2',
+          duration: '~60 min',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: '8–10 min',
+              text: 'Movilidad de cadera 90/90, rodilla a pared suave (sin forzar Aquiles), puentes de glúteo, 2–3 min bici/remo.',
+            },
+            core: {
+              label: 'Core',
+              meta: '6–8 min',
+              text: '3 rondas: Press Pallof en polea/banda (10 c/u, pausa 2 s) + Bird-dog con pausa (8 c/u).',
+            },
+            fuerza: {
+              label: 'Fuerza',
+              meta: '25–28 min',
+              text: 'A: Hip thrust con barra 3–4x8–10 (subida ágil, pausa 1 s). B: Sentadilla búlgara mancuernas 3x8–10 c/u (~12–18 kg c/u, pie delantero plano).',
+              note: 'A, B y C se hacen todos en la misma sesión y en orden. Solo se elige una opción cuando dice «o».',
+            },
+            wod: {
+              label: 'Mini WOD',
+              meta: '10–14 min',
+              text: 'AMRAP 10 min fluido: 12 swings rusos (16–20 kg, talones apoyados) + 10 cal remo (o bici si molesta el sóleo) + 20–30 m paseo del granjero.',
+            },
+          },
+        },
+        upperB: {
+          id: 'upperB',
+          name: 'Tren Superior B',
+          shortName: 'Tren Sup. B',
+          prio: 'p1',
+          prioLabel: 'P1',
+          duration: '~60 min',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: '8–10 min',
+              text: 'Movilidad YTWL en suelo/banda, 2x6–8 retracciones escapulares colgado, 3 min bici/remo + aproximación.',
+            },
+            core: {
+              label: 'Core',
+              meta: '6–8 min',
+              text: '3 rondas: Hollow hold recogido (20–25 s) + Plank shoulder taps lentos (12 totales).',
+            },
+            fuerza: {
+              label: 'Fuerza',
+              meta: '25–28 min',
+              text: 'A: Dominadas pronas estrictas 3–4x6–8 (con banda si hace falta para RIR 2). B: Press banca con barra 3–4x8–10 (~50–55 kg iniciales). C: Remo en polea baja 3x10–12 (+ 2–3x12 curl bíceps o extensión tríceps si sobra tiempo).',
+              note: 'A, B y C se hacen todos en la misma sesión y en orden. Solo se elige una opción cuando dice «o».',
+            },
+            wod: {
+              label: 'Mini WOD',
+              meta: '10–14 min',
+              text: '3–4 rondas por calidad (cap 12 min): 10–12 cal remo (o bici) + 8 ring rows estrictos + 8 press de piso con mancuernas.',
+            },
+          },
+        },
+        powerShoulder: {
+          id: 'powerShoulder',
+          name: 'Potencia + Hombro',
+          shortName: 'Pot. + Hombro',
+          prio: 'p3',
+          prioLabel: 'P3',
+          duration: '~60 min',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: '8–10 min',
+              text: 'Rotación torácica, movilidad muñeca/hombro con PVC, buenos días barra vacía, 3 min bici suave.',
+            },
+            core: {
+              label: 'Core',
+              meta: '6–8 min',
+              text: '3 rondas: Paseo maleta unilateral (suitcase carry) 20 m c/brazo + Pallof alto/diagonal (8 c/u).',
+            },
+            fuerza: {
+              label: 'Fuerza',
+              meta: '25–28 min',
+              text: 'A: Hip thrust explosivo carga moderada 4x5 (o clean pull técnico liviano desde colgado solo si no hay molestia en tobillo). B: Press landmine media rodilla 3x8–10 c/u. C: Face pull o rotación externa 3x15.',
+              note: 'A, B y C se hacen todos en la misma sesión y en orden. Solo se elige una opción cuando dice «o».',
+            },
+            wod: {
+              label: 'Mini WOD',
+              meta: '10–14 min',
+              text: '3 rondas (cap 12 min, RPE 7): 12–15 cal bici + 10 slam ball (sin salto) + 10 remos inclinados con mancuernas.',
+            },
+          },
+        },
+        z2Acc: {
+          id: 'z2Acc',
+          name: 'Zona 2 + Accesorios',
+          shortName: 'Z2 + Acces.',
+          prio: 'opt',
+          prioLabel: 'OPC',
+          duration: '~45 min',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: '8 min',
+              text: '8 min bici suave + movilidad global.',
+            },
+            core: {
+              label: 'Core',
+              meta: '6 min',
+              text: '6 min dead bug + plancha frontal suave.',
+            },
+            fuerza: {
+              label: 'Fuerza',
+              meta: '12–15 min',
+              text: 'Accesorios livianos de espalda alta, hombro y brazos a RIR 3 (12–15 min).',
+              note: 'Sesión opcional: priorizar descanso si venís con noches muy cortadas.',
+            },
+            wod: {
+              label: 'Mini WOD',
+              meta: '18–20 min',
+              text: '18–20 min bici Z2 continua (o 1 min moderado / 1 min suave x 9–10).',
+            },
+          },
+        },
+        rest: {
+          id: 'rest',
+          name: 'Descanso',
+          shortName: 'Descanso',
+          prio: 'rest',
+          prioLabel: 'DESC',
+          duration: 'Opcional',
+          blocks: {
+            mov: {
+              label: 'Movilidad y calor',
+              meta: 'Opcional',
+              text: 'Caminata suave opcional + 15 min de movilidad torácica y de cadera. Sin impacto.',
+            },
+            core: { label: 'Core', meta: '—', text: 'Descanso.' },
+            fuerza: { label: 'Fuerza', meta: '—', text: 'Descanso.' },
+            wod: { label: 'Mini WOD', meta: '—', text: 'Descanso.' },
+          },
+        },
+      };
+
+      const SESSION_ORDER = ['upperA', 'hipPower', 'upperB', 'powerShoulder', 'z2Acc', 'rest'];
+      const DOW_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+      const MONTH_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+      // =========================================================================
+      // SEMANAS REALES (Dic 2026 – Ene 2027)
+      // =========================================================================
+      const WEEKS = [
+        {
+          id: 'w1',
+          label: 'Sem 1 · Navidad (22–27 Dic 2026)',
+          startISO: '2026-12-21',
+          phaseTitle: 'Sem 1–2 · Base y técnica',
+          phaseGuide: '3 series en Fuerza, RIR 3, Mini WOD RPE 6–7.',
+        },
+        {
+          id: 'w2',
+          label: 'Sem 2 · Año Nuevo (28 Dic 2026 – 03 Ene 2027)',
+          startISO: '2026-12-28',
+          phaseTitle: 'Sem 1–2 · Base y técnica',
+          phaseGuide: '3 series en Fuerza, RIR 3, Mini WOD RPE 6–7.',
+        },
+        {
+          id: 'w3',
+          label: 'Sem 3 · Base (04–10 Ene 2027)',
+          startISO: '2027-01-04',
+          phaseTitle: 'Sem 3–4 · Acumulación',
+          phaseGuide: '4.ª serie en básicos de tren superior e hip thrust si el descanso acompaña, RIR 2, +2,5 kg tren sup. / +5 kg cadera al completar tope limpio.',
+        },
+        {
+          id: 'w4',
+          label: 'Sem 4 · Acumulación (11–17 Ene 2027)',
+          startISO: '2027-01-11',
+          phaseTitle: 'Sem 3–4 · Acumulación',
+          phaseGuide: '4.ª serie en básicos de tren superior e hip thrust si el descanso acompaña, RIR 2, +2,5 kg tren sup. / +5 kg cadera al completar tope limpio.',
+        },
+        {
+          id: 'w5',
+          label: 'Sem 5 · Acumulación (18–24 Ene 2027)',
+          startISO: '2027-01-18',
+          phaseTitle: 'Sem 5–6 · Pretemporada más firme',
+          phaseGuide: '4 series, 6–8 reps más firmes en básicos (RIR 2), Mini WOD RPE 7–8 sin saltos ni carrera.',
+        },
+        {
+          id: 'w6',
+          label: 'Sem 6 · Pretemporada (25–31 Ene 2027)',
+          startISO: '2027-01-25',
+          phaseTitle: 'Sem 5–6 · Pretemporada más firme',
+          phaseGuide: '4 series, 6–8 reps más firmes en básicos (RIR 2), Mini WOD RPE 7–8 sin saltos ni carrera.',
+        },
+      ];
+
+      const HOLIDAYS = {
+        '2026-12-24': 'Nochebuena',
+        '2026-12-25': 'Navidad',
+        '2026-12-31': 'Víspera Año Nuevo',
+        '2027-01-01': 'Año Nuevo',
+      };
+
+      const SLEEP_OPTIONS = ['< 5 hs', '5–6 hs', '6–7 hs', '7+ hs', 'Cortado'];
+      const SOLEUS_OPTIONS = ['Sin molestia', 'Igual que base', 'Mejor', 'Más rígido'];
+
+      // =========================================================================
+      // FECHAS Y DEFAULTS
+      // =========================================================================
+      function addDays(iso, days) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function formatShortDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
+      }
+
+      function formatLongDate(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dow = DOW_NAMES[(dt.getDay() + 6) % 7];
+        return `${dow} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+      }
+
+      function getDefaultSessionForDate(iso) {
+        const special = {
+          '2026-12-21': 'rest',
+          '2026-12-22': 'upperA',
+          '2026-12-23': 'hipPower',
+          '2026-12-24': 'rest',
+          '2026-12-25': 'rest',
+          '2026-12-26': 'upperB',
+          '2026-12-27': 'rest',
+          '2026-12-28': 'upperA',
+          '2026-12-29': 'hipPower',
+          '2026-12-30': 'rest',
+          '2026-12-31': 'rest',
+          '2027-01-01': 'rest',
+          '2027-01-02': 'upperB',
+          '2027-01-03': 'rest',
+        };
+        if (special[iso]) return special[iso];
+        const [y, m, d] = iso.split('-').map(Number);
+        const dow = (new Date(y, m - 1, d).getDay() + 6) % 7; // 0=Lun
+        const std = ['upperA', 'hipPower', 'rest', 'upperB', 'powerShoulder', 'z2Acc', 'rest'];
+        return std[dow];
+      }
+
+      function createDefaultDayRecord(iso) {
+        const isPreloadedToday = iso === '2026-12-22';
+        return {
+          sessionId: getDefaultSessionForDate(iso),
+          status: isPreloadedToday ? 'completed' : 'pending', // pending | completed | skipped
+          blocks: {
+            mov: isPreloadedToday,
+            core: isPreloadedToday,
+            fuerza: isPreloadedToday,
+            wod: isPreloadedToday,
+          },
+          sleep: '',
+          soleus: '',
+          rpe: '',
+          notes: isPreloadedToday
+            ? 'Movilidad completa. Core: 3x8 dead bugs c/lado + 3x30 s plancha lateral c/lado (se sintió la tensión). Fuerza A: Press inclinado 3x10 x 20 kg c/u (RIR 2-3); Remo banco 3x12 c/u x 20 kg (sobrado, subir peso). Fuerza B: Press estricto 1x10 x 30 kg + 2x8 x 35 kg (RIR 1-2, justo en las últimas). Mini WOD (EMOM 12 min): Min 1 Assault Bike 12 cal en 45-50 s; Min 2: 8 flexiones dejándome caer sin negativa (mini descansos al final) + face pull banda más finita sin problemas.'
+            : '',
+        };
+      }
+
+      function buildInitialState() {
+        const days = {};
+        WEEKS.forEach((w) => {
+          for (let i = 0; i < 7; i++) {
+            const iso = addDays(w.startISO, i);
+            days[iso] = createDefaultDayRecord(iso);
+          }
+        });
+        return {
+          theme: 'dark',
+          view: 'weekly',
+          activeWeekIndex: 0,
+          selectedDate: TODAY_ISO,
+          days,
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildInitialState();
+          const parsed = JSON.parse(raw);
+          const base = buildInitialState();
+          if (parsed && parsed.days) {
+            return {
+              theme: parsed.theme === 'light' ? 'light' : 'dark',
+              view: parsed.view === 'all' ? 'all' : 'weekly',
+              activeWeekIndex: Number.isInteger(parsed.activeWeekIndex) ? parsed.activeWeekIndex : 0,
+              selectedDate: parsed.selectedDate || TODAY_ISO,
+              days: Object.assign(base.days, parsed.days),
+            };
+          }
+          return base;
+        } catch (err) {
+          return buildInitialState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Si falla el almacenamiento, continuamos en memoria
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function getWeekForDate(iso) {
+        for (let i = 0; i < WEEKS.length; i++) {
+          const start = WEEKS[i].startISO;
+          const end = addDays(start, 6);
+          if (iso >= start && iso <= end) return WEEKS[i];
+        }
+        return WEEKS[0];
+      }
+
+      function getWeekDates(week) {
+        const list = [];
+        for (let i = 0; i < 7; i++) list.push(addDays(week.startISO, i));
+        return list;
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('themeLabel').textContent = state.theme === 'dark' ? 'Claro' : 'Oscuro';
+      }
+
+      // =========================================================================
+      // RENDER PRINCIPAL
+      // =========================================================================
+      function renderWeekSelect() {
+        const sel = document.getElementById('weekSelect');
+        sel.innerHTML = WEEKS.map((w, idx) => `<option value="${idx}">${w.label}</option>`).join('');
+        sel.value = String(state.activeWeekIndex);
+        document.getElementById('btnPrevWeek').disabled = state.activeWeekIndex <= 0;
+        document.getElementById('btnNextWeek').disabled = state.activeWeekIndex >= WEEKS.length - 1;
+      }
+
+      function renderSummary() {
+        const week = WEEKS[state.activeWeekIndex];
+        const dates = getWeekDates(week).filter((iso) => iso !== '2026-12-21');
+        let planned = 0;
+        let done = 0;
+        let p1Planned = 0;
+        let p1Done = 0;
+        let notesCount = 0;
+
+        dates.forEach((iso) => {
+          const rec = state.days[iso];
+          const s = SESSIONS[rec.sessionId];
+          if (rec.sessionId !== 'rest') {
+            planned++;
+            if (rec.status === 'completed') done++;
+            if (s.prio === 'p1') {
+              p1Planned++;
+              if (rec.status === 'completed') p1Done++;
+            }
+          }
+          if (rec.notes && rec.notes.trim().length > 0) notesCount++;
+        });
+
+        document.getElementById('statDone').textContent = `${done} / ${planned}`;
+        document.getElementById('statP1').textContent = `${p1Done} / ${p1Planned}`;
+        document.getElementById('statNotes').textContent = String(notesCount);
+        document.getElementById('phasePill').textContent = `${week.phaseTitle} · ${week.phaseGuide}`;
+        const pct = planned > 0 ? Math.round((done / planned) * 100) : 0;
+        document.getElementById('progressFill').style.width = `${pct}%`;
+      }
+
+      function createDayCardHTML(iso) {
+        if (iso === '2026-12-21') {
+          return `
+            <div class="day-card inactive" aria-disabled="true">
+              <div class="day-card-top">
+                <div class="day-date-wrap">
+                  <div class="day-date-line">
+                    <span class="day-dow">Lun</span>
+                    <span class="day-num">21/12</span>
+                  </div>
+                </div>
+              </div>
+              <div style="margin:auto 0;color:var(--muted);font-size:0.85rem;font-weight:700;text-align:center;">—</div>
+              <div class="card-meta-row"><span>Previa</span></div>
+            </div>
+          `;
+        }
+
+        const rec = state.days[iso];
+        const session = SESSIONS[rec.sessionId];
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dow = DOW_NAMES[(dt.getDay() + 6) % 7];
+        const holiday = HOLIDAYS[iso];
+        const isToday = iso === TODAY_ISO;
+        const isSelected = iso === state.selectedDate;
+        const isCompleted = rec.status === 'completed';
+        const isSkipped = rec.status === 'skipped';
+
+        const classes = ['day-card'];
+        if (isToday) classes.push('is-today');
+        if (isSelected) classes.push('selected');
+        if (isCompleted) classes.push('status-completed');
+        if (isSkipped) classes.push('status-skipped');
+
+        const dots = ['mov', 'core', 'fuerza', 'wod']
+          .map((k) => `<span class="mini-dot ${rec.blocks[k] ? 'done' : ''}"></span>`)
+          .join('');
+
+        const hasNote = rec.notes && rec.notes.trim().length > 0;
+
+        return `
+          <div class="${classes.join(' ')}" data-date="${iso}" role="button" tabindex="0">
+            <div class="day-card-top">
+              <div class="day-date-wrap">
+                <div class="day-date-line">
+                  <span class="day-dow">${dow}</span>
+                  <span class="day-num">${formatShortDate(iso)}</span>
+                  ${isToday ? '<span class="today-badge">HOY</span>' : ''}
+                </div>
+                ${holiday ? `<span class="holiday-pill">${holiday}</span>` : ''}
+              </div>
+              <button
+                type="button"
+                class="check-btn ${isCompleted ? 'checked' : isSkipped ? 'skipped' : ''}"
+                data-toggle-date="${iso}"
+                title="Marcar hecha / pendiente"
+                aria-label="Cambiar estado de ${formatLongDate(iso)}"
+              >
+                ${
+                  isCompleted
+                    ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+                    : isSkipped
+                    ? '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+                    : ''
+                }
+              </button>
+            </div>
+
+            <div class="session-badge prio-${session.prio}">
+              <span class="session-dot"></span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${session.shortName}</span>
+            </div>
+
+            ${hasNote ? `<div class="card-note-preview">${escapeHtml(rec.notes)}</div>` : ''}
+
+            <div class="card-meta-row">
+              <div class="mini-dots" title="Bloques: Mov · Core · Fuerza · Mini WOD">${rec.sessionId !== 'rest' ? dots : '<span>Desc.</span>'}</div>
+              ${hasNote ? '<span class="note-indicator">● Nota</span>' : `<span>${session.prioLabel}</span>`}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalendar() {
+        const container = document.getElementById('calendarContainer');
+        const headersHTML = `
+          <div class="calendar-headers" style="margin-bottom:8px;">
+            ${DOW_NAMES.map((d) => `<div class="cal-head">${d}</div>`).join('')}
+          </div>
+        `;
+
+        if (state.view === 'weekly') {
+          const week = WEEKS[state.activeWeekIndex];
+          const dates = getWeekDates(week);
+          container.innerHTML = `${headersHTML}<div class="week-grid">${dates.map(createDayCardHTML).join('')}</div>`;
+        } else {
+          const html = WEEKS.map((w) => {
+            const dates = getWeekDates(w);
+            return `
+              <div>
+                <div class="mini-week-header">
+                  <span class="mini-week-title">${w.label}</span>
+                  <span class="mini-week-sub">${w.phaseTitle}</span>
+                </div>
+                <div class="week-grid">${dates.map(createDayCardHTML).join('')}</div>
+              </div>
+            `;
+          }).join('');
+          container.innerHTML = `${headersHTML}<div class="all-weeks-wrap">${html}</div>`;
+        }
+
+        // Bind card selection & checkbox toggle
+        container.querySelectorAll('.day-card[data-date]').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('[data-toggle-date]')) return;
+            const iso = card.dataset.date;
+            state.selectedDate = iso;
+            const wIdx = WEEKS.findIndex((w) => iso >= w.startISO && iso <= addDays(w.startISO, 6));
+            if (wIdx >= 0) state.activeWeekIndex = wIdx;
+            saveState();
+            renderAll();
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-date]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const iso = btn.dataset.toggleDate;
+            const rec = state.days[iso];
+            rec.status = rec.status === 'completed' ? 'pending' : 'completed';
+            if (rec.status === 'completed' && rec.sessionId !== 'rest') {
+              const allFalse = !rec.blocks.mov && !rec.blocks.core && !rec.blocks.fuerza && !rec.blocks.wod;
+              if (allFalse) {
+                rec.blocks = { mov: true, core: true, fuerza: true, wod: true };
+              }
+            }
+            saveState();
+            renderAll();
+          });
+        });
+      }
+
+      function renderDetailPanel() {
+        const panel = document.getElementById('detailPanel');
+        const iso = state.selectedDate;
+        const rec = state.days[iso];
+        if (!rec) return;
+        const session = SESSIONS[rec.sessionId];
+        const week = getWeekForDate(iso);
+        const holiday = HOLIDAYS[iso];
+
+        const blocksHTML = ['mov', 'core', 'fuerza', 'wod']
+          .map((key) => {
+            const b = session.blocks[key];
+            const checked = Boolean(rec.blocks[key]);
+            return `
+              <div class="block-card ${checked ? 'done' : ''}">
+                <div class="block-head">
+                  <label class="block-check">
+                    <input type="checkbox" data-block-key="${key}" ${checked ? 'checked' : ''} />
+                    <span>${b.label}</span>
+                  </label>
+                  <span class="block-meta">${b.meta}</span>
+                </div>
+                <div class="block-text">${b.text}</div>
+                ${b.note ? `<div class="block-note">${b.note}</div>` : ''}
+              </div>
+            `;
+          })
+          .join('');
+
+        const sessionOptions = SESSION_ORDER.map((id) => {
+          const s = SESSIONS[id];
+          return `<option value="${id}" ${rec.sessionId === id ? 'selected' : ''}>${s.name} (${s.prioLabel})</option>`;
+        }).join('');
+
+        panel.innerHTML = `
+          <div class="detail-header">
+            <div class="detail-title-group">
+              <h2>
+                ${formatLongDate(iso)}
+                ${iso === TODAY_ISO ? '<span class="today-badge">HOY</span>' : ''}
+                ${holiday ? `<span class="holiday-pill">${holiday}</span>` : ''}
+              </h2>
+              <p>${week.phaseTitle} · ${week.phaseGuide}</p>
+            </div>
+            <div class="detail-controls">
+              <select id="detailSessionSelect" class="week-select" style="min-width:210px;" aria-label="Sesión asignada a este día">
+                ${sessionOptions}
+              </select>
+              <div class="segmented status-seg" role="group" aria-label="Estado de la sesión">
+                <button type="button" data-status="pending" class="${rec.status === 'pending' ? 'active' : ''}">Pendiente</button>
+                <button type="button" data-status="completed" class="${rec.status === 'completed' ? 'active' : ''}">Hecha</button>
+                <button type="button" data-status="skipped" class="${rec.status === 'skipped' ? 'active' : ''}">Saltada</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="blocks-col">
+              ${blocksHTML}
+            </div>
+
+            <div class="log-col">
+              <div class="field-group">
+                <span class="field-label">Sueño</span>
+                <div class="chip-row">
+                  ${SLEEP_OPTIONS.map(
+                    (opt) => `<button type="button" class="chip ${rec.sleep === opt ? 'active' : ''}" data-sleep="${opt}">${opt}</button>`
+                  ).join('')}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">Sóleo / Aquiles (mañana sig.)</span>
+                <div class="chip-row">
+                  ${SOLEUS_OPTIONS.map(
+                    (opt) => `<button type="button" class="chip ${rec.soleus === opt ? 'active' : ''}" data-soleus="${opt}">${opt}</button>`
+                  ).join('')}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label">RPE global (1–10)</span>
+                <div class="chip-row">
+                  ${Array.from({ length: 10 }, (_, i) => i + 1)
+                    .map(
+                      (n) => `<button type="button" class="chip rpe-chip ${String(rec.rpe) === String(n) ? 'active' : ''}" data-rpe="${n}">${n}</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="obsInput">Observaciones del día (guardado automático)</label>
+                <textarea id="obsInput" class="obs-textarea" placeholder="Anotá kilos, series, RIR real, sensaciones, si hiciste ajustes por sueño o tobillo...">${escapeHtml(rec.notes || '')}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyDay">Copiar día</button>
+            <button type="button" class="btn btn-emerald btn-sm" id="btnPngDay">Descargar PNG del día</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnResetDay" style="margin-left:auto;">Restablecer día</button>
+          </div>
+        `;
+
+        // Listeners del panel
+        document.getElementById('detailSessionSelect').addEventListener('change', (e) => {
+          rec.sessionId = e.target.value;
+          saveState();
+          renderAll();
+          showToast(`Sesión cambiada a ${SESSIONS[rec.sessionId].name}`);
+        });
+
+        panel.querySelectorAll('[data-status]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            rec.status = btn.dataset.status;
+            saveState();
+            renderAll();
+          });
+        });
+
+        panel.querySelectorAll('[data-block-key]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            rec.blocks[cb.dataset.blockKey] = cb.checked;
+            saveState();
+            renderAll();
+          });
+        });
+
+        panel.querySelectorAll('[data-sleep]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            rec.sleep = rec.sleep === btn.dataset.sleep ? '' : btn.dataset.sleep;
+            saveState();
+            renderDetailPanel();
+          });
+        });
+
+        panel.querySelectorAll('[data-soleus]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            rec.soleus = rec.soleus === btn.dataset.soleus ? '' : btn.dataset.soleus;
+            saveState();
+            renderDetailPanel();
+          });
+        });
+
+        panel.querySelectorAll('[data-rpe]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            rec.rpe = String(rec.rpe) === btn.dataset.rpe ? '' : btn.dataset.rpe;
+            saveState();
+            renderDetailPanel();
+          });
+        });
+
+        const obsInput = document.getElementById('obsInput');
+        obsInput.addEventListener('input', () => {
+          rec.notes = obsInput.value;
+          saveState();
+          document.getElementById('saveHint').textContent = 'Guardado ✓';
+          renderSummary();
+          const cardNote = document.querySelector(`.day-card[data-date="${iso}"] .note-indicator`);
+          if (rec.notes.trim() && !cardNote) renderCalendar();
+        });
+
+        document.getElementById('btnCopyDay').addEventListener('click', () => {
+          copyText(formatDayText(iso), 'Día copiado para pegar en el chat');
+        });
+
+        document.getElementById('btnPngDay').addEventListener('click', () => {
+          downloadDayPNG(iso);
+        });
+
+        document.getElementById('btnResetDay').addEventListener('click', () => {
+          state.days[iso] = createDefaultDayRecord(iso);
+          saveState();
+          renderAll();
+          showToast('Día restablecido a su asignación original');
+        });
+      }
+
+      function renderAll() {
+        applyTheme();
+        document.getElementById('viewWeeklyBtn').classList.toggle('active', state.view === 'weekly');
+        document.getElementById('viewAllBtn').classList.toggle('active', state.view === 'all');
+        document.getElementById('weekNavWrap').style.display = state.view === 'weekly' ? 'flex' : 'none';
+        renderWeekSelect();
+        renderSummary();
+        renderCalendar();
+        renderDetailPanel();
+      }
+
+      // =========================================================================
+      // FORMATEO DE TEXTO Y COPIA AL PORTAPAPELES
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function statusLabel(rec) {
+        if (rec.sessionId === 'rest' && rec.status === 'pending') return 'Descanso';
+        if (rec.status === 'completed') return 'Hecha ✅';
+        if (rec.status === 'skipped') return 'No hecha ❌';
+        return 'Pendiente ⏳';
+      }
+
+      function formatDayText(iso) {
+        const rec = state.days[iso];
+        const s = SESSIONS[rec.sessionId];
+        const holiday = HOLIDAYS[iso] ? ` (${HOLIDAYS[iso]})` : '';
+        const bList = ['mov', 'core', 'fuerza', 'wod']
+          .map((k) => `${rec.blocks[k] ? '☑' : '☐'} ${s.blocks[k].label}`)
+          .join(' | ');
+        const lines = [
+          `*${formatLongDate(iso)}${holiday} — ${s.name}* [${statusLabel(rec)}]`,
+          `Bloques: ${bList}`,
+        ];
+        const meta = [];
+        if (rec.sleep) meta.push(`Sueño: ${rec.sleep}`);
+        if (rec.soleus) meta.push(`Sóleo: ${rec.soleus}`);
+        if (rec.rpe) meta.push(`RPE: ${rec.rpe}/10`);
+        if (meta.length) lines.push(meta.join(' · '));
+        if (rec.notes && rec.notes.trim()) lines.push(`Obs.: ${rec.notes.trim()}`);
+        return lines.join('\n');
+      }
+
+      function formatWeekText(week) {
+        const dates = getWeekDates(week).filter((iso) => iso !== '2026-12-21');
+        const lines = [
+          `*RECAP SEMANAL — ${week.label}*`,
+          `Fase: ${week.phaseTitle} (${week.phaseGuide})`,
+          '',
+        ];
+        dates.forEach((iso) => {
+          lines.push(formatDayText(iso));
+          lines.push('');
+        });
+        return lines.join('\n').trim();
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(text)
+            .then(() => showToast(successMsg))
+            .catch(() => fallbackCopy(text, successMsg));
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          if (ok) {
+            showToast(successMsg);
+          } else {
+            openCopyModal(text);
+          }
+        } catch (err) {
+          openCopyModal(text);
+        }
+      }
+
+      function openCopyModal(text) {
+        document.getElementById('copyModalText').value = text;
+        document.getElementById('copyModal').classList.add('open');
+      }
+
+      // =========================================================================
+      // EXPORTACIÓN PNG OFFLINE (CANVAS)
+      // =========================================================================
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function wrapLines(ctx, text, maxW) {
+        const words = String(text || '').split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          const test = cur ? `${cur} ${w}` : w;
+          if (ctx.measureText(test).width <= maxW) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function getCanvasPalette() {
+        if (state.theme === 'light') {
+          return {
+            bg: '#f1f5f9',
+            card: '#ffffff',
+            border: '#cbd5e1',
+            text: '#0f172a',
+            text2: '#334155',
+            muted: '#64748b',
+            p1: '#2563eb',
+            p2: '#059669',
+            p3: '#d97706',
+            opt: '#7c3aed',
+            rest: '#64748b',
+            ok: '#10b981',
+            skip: '#e11d48',
+          };
+        }
+        return {
+          bg: '#0b1120',
+          card: '#131d31',
+          border: '#263348',
+          text: '#f1f5f9',
+          text2: '#cbd5e1',
+          muted: '#94a3b8',
+          p1: '#3b82f6',
+          p2: '#10b981',
+          p3: '#f59e0b',
+          opt: '#8b5cf6',
+          rest: '#64748b',
+          ok: '#10b981',
+          skip: '#f43f5e',
+        };
+      }
+
+      function triggerDownload(canvas, filename) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+
+      function downloadDayPNG(iso) {
+        const rec = state.days[iso];
+        const s = SESSIONS[rec.sessionId];
+        const week = getWeekForDate(iso);
+        const pal = getCanvasPalette();
+
+        const W = 1080;
+        const H = 1350;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = 54;
+        const cw = W - pad * 2;
+        let y = 52;
+
+        // Encabezado
+        const accent = pal[s.prio] || pal.p1;
+        ctx.fillStyle = accent;
+        roundRect(ctx, pad, y, 110, 36, 10);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 18px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(s.prioLabel, pad + 55, y + 18);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = rec.status === 'completed' ? pal.ok : rec.status === 'skipped' ? pal.skip : pal.muted;
+        ctx.font = '700 22px Inter, system-ui, sans-serif';
+        ctx.fillText(rec.status === 'completed' ? 'HECHA ✓' : rec.status === 'skipped' ? 'SALTADA' : 'PENDIENTE', W - pad, y + 18);
+
+        y += 52;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = pal.text;
+        ctx.font = '800 46px Inter, system-ui, sans-serif';
+        ctx.fillText(s.name, pad, y);
+        y += 54;
+
+        ctx.fillStyle = pal.muted;
+        ctx.font = '600 22px Inter, system-ui, sans-serif';
+        const holiday = HOLIDAYS[iso] ? ` · ${HOLIDAYS[iso]}` : '';
+        ctx.fillText(`${formatLongDate(iso)}${holiday} · ${week.phaseTitle}`, pad, y);
+        y += 42;
+
+        // Bloques
+        const keys = ['mov', 'core', 'fuerza', 'wod'];
+        keys.forEach((k) => {
+          const b = s.blocks[k];
+          ctx.font = '500 19px Inter, system-ui, sans-serif';
+          const lines = wrapLines(ctx, b.text, cw - 52);
+          const bh = 62 + lines.length * 26;
+
+          roundRect(ctx, pad, y, cw, bh, 16);
+          ctx.fillStyle = pal.card;
+          ctx.fill();
+          ctx.strokeStyle = rec.blocks[k] ? pal.ok : pal.border;
+          ctx.lineWidth = rec.blocks[k] ? 2.5 : 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = rec.blocks[k] ? pal.ok : accent;
+          ctx.font = '700 21px Inter, system-ui, sans-serif';
+          ctx.fillText(`${rec.blocks[k] ? '☑' : '☐'}  ${b.label.toUpperCase()}`, pad + 24, y + 18);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = pal.muted;
+          ctx.font = '600 17px Inter, system-ui, sans-serif';
+          ctx.fillText(b.meta, W - pad - 24, y + 20);
+          ctx.textAlign = 'left';
+
+          ctx.fillStyle = pal.text2;
+          ctx.font = '500 19px Inter, system-ui, sans-serif';
+          lines.forEach((ln, i) => ctx.fillText(ln, pad + 24, y + 50 + i * 26));
+          y += bh + 16;
+        });
+
+        // Indicadores rápidos
+        const metaParts = [];
+        metaParts.push(`Sueño: ${rec.sleep || '—'}`);
+        metaParts.push(`Sóleo: ${rec.soleus || '—'}`);
+        metaParts.push(`RPE: ${rec.rpe ? rec.rpe + '/10' : '—'}`);
+        roundRect(ctx, pad, y, cw, 56, 14);
+        ctx.fillStyle = pal.card;
+        ctx.fill();
+        ctx.strokeStyle = pal.border;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = pal.text;
+        ctx.font = '700 19px Inter, system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(metaParts.join('     ·     '), pad + 24, y + 28);
+        y += 74;
+
+        // Observaciones
+        const obsH = Math.max(120, H - y - 48);
+        roundRect(ctx, pad, y, cw, obsH, 16);
+        ctx.fillStyle = pal.card;
+        ctx.fill();
+        ctx.strokeStyle = pal.border;
+        ctx.stroke();
+
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = pal.muted;
+        ctx.font = '700 17px Inter, system-ui, sans-serif';
+        ctx.fillText('OBSERVACIONES DEL DÍA', pad + 24, y + 18);
+
+        ctx.fillStyle = pal.text2;
+        ctx.font = '500 18.5px Inter, system-ui, sans-serif';
+        const noteText = rec.notes && rec.notes.trim() ? rec.notes.trim() : 'Sin observaciones registradas.';
+        const noteLines = wrapLines(ctx, noteText, cw - 48).slice(0, Math.floor((obsH - 58) / 25));
+        noteLines.forEach((ln, i) => ctx.fillText(ln, pad + 24, y + 48 + i * 25));
+
+        triggerDownload(canvas, `entrenamiento-${iso}.png`);
+        showToast(`PNG descargado: entrenamiento-${iso}.png`);
+      }
+
+      function downloadWeekPNG(week) {
+        const pal = getCanvasPalette();
+        const W = 1350;
+        const H = 1080;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = 48;
+        const cw = W - pad * 2;
+        let y = 44;
+
+        ctx.fillStyle = pal.text;
+        ctx.font = '800 38px Inter, system-ui, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`RESUMEN SEMANAL · ${week.label}`, pad, y);
+        y += 48;
+
+        ctx.fillStyle = pal.muted;
+        ctx.font = '600 20px Inter, system-ui, sans-serif';
+        ctx.fillText(`${week.phaseTitle} — ${week.phaseGuide}`, pad, y);
+        y += 42;
+
+        const dates = getWeekDates(week);
+        const rowH = 116;
+        const gap = 12;
+
+        dates.forEach((iso) => {
+          roundRect(ctx, pad, y, cw, rowH, 14);
+          ctx.fillStyle = pal.card;
+          ctx.fill();
+          ctx.strokeStyle = iso === '2026-12-21' ? pal.border : state.days[iso].status === 'completed' ? pal.ok : pal.border;
+          ctx.lineWidth = iso !== '2026-12-21' && state.days[iso].status === 'completed' ? 2.5 : 1.5;
+          ctx.stroke();
+
+          if (iso === '2026-12-21') {
+            ctx.fillStyle = pal.muted;
+            ctx.font = '700 20px Inter, system-ui, sans-serif';
+            ctx.fillText('Lun 21/12 — Fecha previa (inactiva)', pad + 24, y + 44);
+            y += rowH + gap;
+            return;
+          }
+
+          const rec = state.days[iso];
+          const s = SESSIONS[rec.sessionId];
+          const accent = pal[s.prio] || pal.p1;
+          const statusTxt = rec.status === 'completed' ? 'HECHA ✓' : rec.status === 'skipped' ? 'SALTADA' : 'PENDIENTE';
+          const statusCol = rec.status === 'completed' ? pal.ok : rec.status === 'skipped' ? pal.skip : pal.muted;
+
+          // Barra lateral de prioridad
+          roundRect(ctx, pad + 1, y + 12, 8, rowH - 24, 4);
+          ctx.fillStyle = accent;
+          ctx.fill();
+
+          ctx.fillStyle = pal.text;
+          ctx.font = '800 22px Inter, system-ui, sans-serif';
+          ctx.fillText(`${formatLongDate(iso).slice(0, 9)}`, pad + 26, y + 18);
+
+          ctx.fillStyle = accent;
+          ctx.font = '700 22px Inter, system-ui, sans-serif';
+          ctx.fillText(s.name, pad + 175, y + 18);
+
+          if (HOLIDAYS[iso]) {
+            ctx.fillStyle = '#fb7185';
+            ctx.font = '700 16px Inter, system-ui, sans-serif';
+            ctx.fillText(`(${HOLIDAYS[iso]})`, pad + 420, y + 22);
+          }
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = statusCol;
+          ctx.font = '800 20px Inter, system-ui, sans-serif';
+          ctx.fillText(statusTxt, W - pad - 24, y + 18);
+          ctx.textAlign = 'left';
+
+          const meta = [];
+          if (rec.sleep) meta.push(`Sueño: ${rec.sleep}`);
+          if (rec.soleus) meta.push(`Sóleo: ${rec.soleus}`);
+          if (rec.rpe) meta.push(`RPE: ${rec.rpe}/10`);
+          const notePreview = rec.notes && rec.notes.trim() ? rec.notes.trim() : 'Sin observaciones.';
+          const subLine = meta.length ? `${meta.join(' · ')}  |  ${notePreview}` : notePreview;
+
+          ctx.fillStyle = pal.text2;
+          ctx.font = '500 17px Inter, system-ui, sans-serif';
+          const lines = wrapLines(ctx, subLine, cw - 52).slice(0, 2);
+          lines.forEach((ln, i) => ctx.fillText(ln, pad + 26, y + 54 + i * 24));
+
+          y += rowH + gap;
+        });
+
+        triggerDownload(canvas, `recap-${week.id}.png`);
+        showToast(`PNG semanal descargado: recap-${week.id}.png`);
+      }
+
+      // =========================================================================
+      // EVENTOS GLOBALES
+      // =========================================================================
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('viewWeeklyBtn').addEventListener('click', () => {
+        state.view = 'weekly';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('viewAllBtn').addEventListener('click', () => {
+        state.view = 'all';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('weekSelect').addEventListener('change', (e) => {
+        state.activeWeekIndex = Number(e.target.value);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnPrevWeek').addEventListener('click', () => {
+        if (state.activeWeekIndex > 0) {
+          state.activeWeekIndex--;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('btnNextWeek').addEventListener('click', () => {
+        if (state.activeWeekIndex < WEEKS.length - 1) {
+          state.activeWeekIndex++;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('rulesToggle').addEventListener('click', () => {
+        document.getElementById('rulesBox').classList.toggle('open');
+      });
+
+      document.getElementById('btnCopyWeek').addEventListener('click', () => {
+        const week = WEEKS[state.activeWeekIndex];
+        copyText(formatWeekText(week), 'Semana copiada para el recap');
+      });
+
+      document.getElementById('btnPngWeek').addEventListener('click', () => {
+        downloadWeekPNG(WEEKS[state.activeWeekIndex]);
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'respaldo-calendario-entrenamiento.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Respaldo JSON exportado');
+      });
+
+      const importInput = document.getElementById('importFileInput');
+      document.getElementById('btnImportJson').addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (parsed && parsed.days) {
+              state = Object.assign(buildInitialState(), parsed);
+              saveState();
+              renderAll();
+              showToast('Respaldo JSON importado correctamente');
+            } else {
+              showToast('El archivo JSON no tiene el formato esperado');
+            }
+          } catch (err) {
+            showToast('No se pudo leer el archivo JSON');
+          }
+          importInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('copyModalClose').addEventListener('click', () => {
+        document.getElementById('copyModal').classList.remove('open');
+      });
+      document.getElementById('copyModalSelectBtn').addEventListener('click', () => {
+        const ta = document.getElementById('copyModalText');
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Texto copiado');
+        } catch (err) {
+          // usuario puede copiar manualmente
+        }
+      });
+
+      // Inicio
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
